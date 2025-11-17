@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RCM Savings Calculator — DS WORLD</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#f4f7fb;}
+h1{font-family:'Baloo 2';color:#0a5b99;}
+.section{background:#fff;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,0.08);}
+label{font-size:13px;color:#555;}
+input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-top:5px;}
+.product-item{padding:10px;background:#fff;border-radius:10px;border:1px solid #e6e6e6;margin-bottom:10px;}
+.btn{padding:12px;border:none;border-radius:25px;width:100%;font-weight:600;color:#fff;margin-bottom:10px;cursor:pointer;}
+.ios-wa{background:linear-gradient(135deg,#1bd741,#0fbf32);}
+.ios-img{background:linear-gradient(135deg,#3c8bff,#1b6eff);}
+.ios-pdf{background:linear-gradient(135deg,#ff964f,#ff7a1c);}
+.ios-clear{background:linear-gradient(135deg,#ff4a4a,#d62828);}
+.floating-add{
+ position:fixed;bottom:20px;right:20px;width:60px;height:60px;
+ border-radius:50%;background:linear-gradient(135deg,#0a5b99,#003d80);
+ color:white;font-size:36px;display:flex;align-items:center;
+ justify-content:center;border:none;cursor:pointer;
+ box-shadow:0 10px 20px rgba(0,0,0,0.25);
+}
+</style>
+</head>
+<body>
+
+<div style="padding:15px;max-width:900px;margin:auto;">
+<h1>RCM Savings Calculator</h1>
+
+<div class="section">
+<h2>Add Product</h2>
+<select id="productSelect"></select>
+<input type="number" id="qtyInput" value="1" min="1">
+<button class="btn ios-wa" id="addBtn">+ Add Product</button>
+</div>
+
+<div class="section">
+<h2>Your Order</h2>
+<div id="productList"></div>
+</div>
+
+<div class="section">
+<h2>Benefits</h2>
+<p>Monthly Benefit: <b id="cardMonthly">₹0</b></p>
+<p>Consistency Reward: <b id="cardCons">₹0</b></p>
+<p>Final Benefit: <b id="cardTotal">₹0</b></p>
+<p>Yearly Benefit: <b id="cardAnnual">₹0</b></p>
+<p>20 Years Benefit: <b id="cardTwenty">₹0</b></p>
+</div>
+
+<button class="btn ios-wa" id="waBtn">Share on WhatsApp</button>
+<button class="btn ios-img" id="imgBtn">Share Image</button>
+<button class="btn ios-pdf" id="pdfBtn">Download PDF</button>
+<button class="btn ios-clear" id="clearBtn">Clear All</button>
+
+<p style="text-align:center;margin-top:20px;font-weight:600;">Designed by DS WORLD 🌍<br>📞 7020970727</p>
+
+<button class="floating-add" id="floatAdd">+</button>
+
+</div>
+
+<script>
+const products=[
+ {name:"Tata Salt 1 kg",market:30,rcm:20,pv:7},
+ {name:"Red Label Tea 500g",market:310,rcm:240,pv:120},
+ {name:"Nutrilite",market:560,rcm:320,pv:270}
+];
+let order=[];
+
+const sel=document.getElementById('productSelect');
+products.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.text=p.name;sel.appendChild(o);});
+
+function recalc(){
+ let tSave=0,tPV=0;
+ const list=document.getElementById("productList");
+ list.innerHTML="";
+ order.forEach((it,i)=>{
+  const save=(it.market-it.rcm)*it.qty;
+  tSave+=save; tPV+=it.pv*it.qty;
+  let div=document.createElement('div');
+  div.className="product-item";
+  div.innerHTML=`<b>${it.name}</b><br>Qty: ${it.qty}<br>Saving: ₹${save}`;
+  list.appendChild(div);
+ });
+ let cons=0;
+ if(tPV<1500) cons=tPV*0.12;
+ else if(tPV<2500) cons=1500*0.1667;
+ else cons=5000*0.1667;
+ const final=tSave+cons;
+ document.getElementById("cardMonthly").innerText="₹"+final.toFixed(0);
+ document.getElementById("cardCons").innerText="₹"+cons.toFixed(0);
+ document.getElementById("cardTotal").innerText="₹"+final.toFixed(0);
+ document.getElementById("cardAnnual").innerText="₹"+(final*12).toFixed(0);
+ document.getElementById("cardTwenty").innerText="₹"+(final*12*20).toFixed(0);
+}
+
+document.getElementById("addBtn").onclick=()=>{
+ const idx=sel.value;
+ if(idx==="") return alert("Select a product");
+ const qty=parseInt(document.getElementById("qtyInput").value);
+ const p=products[idx];
+ const ex=order.find(x=>x.name===p.name);
+ if(ex) ex.qty+=qty;
+ else order.push({...p,qty});
+ recalc();
+};
+
+document.getElementById("floatAdd").onclick=()=>document.getElementById("addBtn").click();
+
+document.getElementById("clearBtn").onclick=()=>{order=[];recalc();};
+
+document.getElementById("waBtn").onclick=()=>{
+ let msg="RCM Order Summary
+
+";
+ order.forEach((o,i)=> msg+=`${i+1}. ${o.name} (${o.qty})
+`);
+ window.open("https://wa.me/?text="+encodeURIComponent(msg));
+};
+
+document.getElementById("imgBtn").onclick=()=>{
+ html2canvas(document.body).then(c=>{
+  let a=document.createElement("a");
+  a.href=c.toDataURL();
+  a.download="RCM_Screenshot.png";
+  a.click();
+ });
+};
+
+document.getElementById("pdfBtn").onclick=()=>{
+ html2pdf().from(document.body).save();
+};
+</script>
+
+</body>
+</html>
